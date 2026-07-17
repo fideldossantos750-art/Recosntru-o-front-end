@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seletor de Temporadas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+
+  <style>
+    /* ═══ Reset ═══ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0a0a0a;
+      font-family: 'Inter', sans-serif;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    /* ═══ Wrapper principal ═══ */
+    .selector-wrap {
+      width: 310px;
+      height: 520px;
+      background: #141414;
+      border-radius: 16px;
+      border: 1px solid #232323;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.03);
+    }
+
+    /* ═══ Cabeçalho ═══ */
+    .selector-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid #1e1e1e;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #191919 0%, #141414 100%);
+    }
+
+    /* ─ Bloco do título da série ─ */
+    .series-title-block {
+      display: flex;
+      align-items: stretch;
+      gap: 11px;
+      margin-bottom: 13px;
+    }
+
+    .series-accent-bar {
+      width: 4px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #ff2020 0%, #990000 100%);
+      box-shadow: 0 0 12px rgba(229,9,20,0.55);
+      flex-shrink: 0;
+      align-self: stretch;
+    }
+
+    .series-text-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .series-eyebrow { display: none; }
+
+    .series-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.4px;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .series-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 1px;
+    }
+
+    .series-meta-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      color: #666;
+      font-weight: 500;
+    }
+
+    .series-meta-pill i { font-size: 9px; color: #555; }
+
+    .meta-sep {
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: #3a3a3a;
+    }
+
+    .series-rating {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #f5c518;
+    }
+
+    .series-rating i { font-size: 9px; }
+
+    /* ─ Dropdown de temporada ─ */
+    .season-dropdown-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .season-dropdown {
+      width: 100%;
+      appearance: none;
+      background: #1c1c1c;
+      color: #fff;
+      border: 1px solid #2c2c2c;
+      border-radius: 9px;
+      padding: 10px 38px 10px 38px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .season-dropdown:hover,
+    .season-dropdown:focus { border-color: #e50914; background: #202020; }
+
+    .dropdown-left-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #e50914;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    .dropdown-chevron {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #555;
+      font-size: 11px;
+      pointer-events: none;
+    }
+
+    /* ─ Busca ─ */
+    .search-wrap { position: relative; }
+
+    .search-input {
+      width: 100%;
+      background: #191919;
+      border: 1px solid #262626;
+      border-radius: 9px;
+      padding: 9px 12px 9px 36px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      color: #ccc;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .search-input::placeholder { color: #464646; }
+    .search-input:focus { border-color: #3a3a3a; background: #1d1d1d; }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #464646;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    /* ═══ Lista de episódios ═══ */
+    .episode-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 0;
+    }
+
+    .episode-list::-webkit-scrollbar { width: 3px; }
+    .episode-list::-webkit-scrollbar-track { background: transparent; }
+    .episode-list::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 3px; }
+
+    /* ═══ Card de episódio ═══ */
+    .episode-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+      position: relative;
+    }
+
+    .episode-card + .episode-card { border-top: 1px solid #1b1b1b; }
+    .episode-card:hover { background: #1d1d1d; }
+
+    .episode-card.active {
+      background: rgba(229,9,20,0.07);
+      border-left-color: #e50914;
+    }
+
+    /* ─ Thumbnail ─ */
+    .thumb-wrap {
+      position: relative;
+      width: 110px;
+      height: 66px;
+      border-radius: 7px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #111;
+      border: 1px solid #2a2a2a;
+    }
+
+    .episode-card.active .thumb-wrap { border-color: rgba(229,9,20,0.4); }
+
+    .thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      background: linear-gradient(135deg, #181818 0%, #111 100%);
+    }
+
+    /* Barra de progresso na thumbnail */
+    .thumb-progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255,255,255,0.12);
+    }
+
+    .thumb-progress-fill {
+      height: 100%;
+      background: #e50914;
+      border-radius: 0 2px 2px 0;
+      box-shadow: 0 0 6px rgba(229,9,20,0.7);
+      transition: width 0.4s ease;
+    }
+
+    /* Overlay play */
+    .thumb-play-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .thumb-wrap:hover .thumb-play-overlay { opacity: 1; }
+
+    .play-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .play-circle i {
+      font-size: 9px;
+      color: #111;
+      margin-left: 2px;
+    }
+
+    /* Número do ep sobre a thumbnail (canto superior esquerdo) */
+    .thumb-ep-badge {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      font-size: 9px;
+      font-weight: 800;
+      color: rgba(255,255,255,0.65);
+      letter-spacing: 0.5px;
+      line-height: 1;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+
+    .episode-card.active .thumb-ep-badge { color: #e50914; }
+
+    /* ─ Info do episódio ─ */
+    .episode-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ep-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .ep-watched-badge {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #22bb55;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+    }
+
+    .ep-watched-badge i { font-size: 9px; }
+
+    .ep-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e8e8e8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .episode-card.active .ep-title { color: #ff3333; }
+
+    /* barra de progresso apenas na thumbnail — removida do card */
+
+    .ep-bottom-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 1px;
+    }
+
+    .ep-duration {
+      font-size: 10px;
+      color: #5a5a5a;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ep-duration i { font-size: 9px; color: #484848; }
+
+    /* ─ Botão de download ─ */
+    .download-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid #2e2e2e;
+      background: transparent;
+      color: #666;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      font-size: 12px;
+    }
+
+    .download-btn:hover { border-color: #e50914; color: #e50914; background: rgba(229,9,20,0.1); }
+
+    .download-btn.downloading {
+      border-color: #e50914;
+      color: #e50914;
+    }
+
+    .download-btn.downloading i { animation: spin 0.9s linear infinite; }
+
+    .download-btn.done { border-color: #22bb55; color: #22bb55; background: rgba(34,187,85,0.1); }
+
+    @keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+
+    /* ═══ Preview card (tooltip hover) ═══ */
+    .preview-card {
+      position: fixed;
+      width: 240px;
+      background: #1c1c1c;
+      border: 1px solid #2e2e2e;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.04);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.94) translateY(4px);
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 9999;
+    }
+
+    .preview-card.visible { opacity: 1; transform: scale(1) translateY(0); }
+
+    .preview-thumb-wrap {
+      width: 100%;
+      height: 130px;
+      background: #0e0e0e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      position: relative;
+    }
+
+    /* Barra de progresso no preview */
+    .preview-progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .preview-progress-fill {
+      height: 100%;
+      background: #e50914;
+      box-shadow: 0 0 8px rgba(229,9,20,0.7);
+    }
+
+    .preview-overlay-top {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 50%;
+      background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, transparent 100%);
+    }
+
+    .preview-ep-label {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .preview-play-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(229,9,20,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-play-btn i { font-size: 10px; color: #fff; margin-left: 2px; }
+
+    .preview-info {
+      padding: 12px 14px 14px;
+    }
+
+    .preview-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .preview-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .preview-meta-item {
+      font-size: 11px;
+      color: #666;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .preview-meta-item i { font-size: 10px; color: #555; }
+
+    .preview-watched-tag {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #22bb55;
+    }
+
+    .preview-watched-tag i { font-size: 10px; }
+
+    .preview-desc {
+      font-size: 11px;
+      color: #888;
+      line-height: 1.55;
+    }
+
+    /* Progresso textual no preview */
+    .preview-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .preview-progress-bar {
+      flex: 1;
+      height: 3px;
+      background: #2a2a2a;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .preview-progress-bar-fill {
+      height: 100%;
+      background: #e50914;
+    }
+
+    .preview-progress-text {
+      font-size: 10px;
+      font-weight: 700;
+      color: #e50914;
+      flex-shrink: 0;
+    }
+
+    /* ═══ Empty state ═══ */
+    .empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 100%;
+      color: #3a3a3a;
+      font-size: 13px;
+    }
+
+    .empty-state i { font-size: 26px; margin-bottom: 4px; }
+
+    /* ═══ Rodapé ═══ */
+    .selector-footer {
+      padding: 9px 16px;
+      border-top: 1px solid #1e1e1e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      background: #141414;
+    }
+
+    .footer-count {
+      font-size: 11px;
+      color: #444;
+    }
+
+    .footer-count span { color: #888; font-weight: 600; }
+
+    .autoplay-toggle {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: #555;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-track {
+      width: 32px;
+      height: 17px;
+      border-radius: 9px;
+      background: #2e2e2e;
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .toggle-track.on { background: #e50914; }
+
+    .toggle-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: left 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .toggle-track.on .toggle-thumb { left: 17px; }
+  </style>
+</head>
+<body>
+
+  <!-- ══ Preview card global ══ -->
+  <div class="preview-card" id="previewCard">
+    <div class="preview-thumb-wrap" id="previewThumb">
+      <div class="preview-overlay-top"></div>
+      <div class="preview-ep-label" id="previewEpLabel"></div>
+      <div class="preview-play-btn"><i class="fa-solid fa-play"></i></div>
+      <div class="preview-progress-track">
+        <div class="preview-progress-fill" id="previewThumbBar" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="preview-info">
+      <div class="preview-title" id="previewTitle"></div>
+      <div class="preview-meta-row">
+        <div class="preview-meta-item" id="previewDuration"><i class="fa-regular fa-clock"></i></div>
+        <div class="preview-watched-tag" id="previewWatched" style="display:none">
+          <i class="fa-solid fa-circle-check"></i> Assistido
+        </div>
+      </div>
+      <div class="preview-desc" id="previewDesc"></div>
+      <div class="preview-progress-row" id="previewProgressRow" style="display:none">
+        <div class="preview-progress-bar">
+          <div class="preview-progress-bar-fill" id="previewProgressFill" style="width:0%"></div>
+        </div>
+        <div class="preview-progress-text" id="previewProgressText"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ Seletor principal ══ -->
+  <div class="selector-wrap">
+
+    <!-- Cabeçalho -->
+    <div class="selector-header">
+
+      <!-- Título da série -->
+      <div class="series-title-block">
+        <div class="series-accent-bar"></div>
+        <div class="series-text-col">
+          <div class="series-name">Jovem Sherlock</div>
+          <div class="series-meta-row">
+            <div class="series-meta-pill">
+              <i class="fa-solid fa-layer-group"></i> 3 Temporadas
+            </div>
+            <div class="meta-sep"></div>
+            <div class="series-meta-pill">
+              <i class="fa-solid fa-film"></i> 18 Episódios
+            </div>
+            <div class="meta-sep"></div>
+            <div class="series-rating">
+              <i class="fa-solid fa-star"></i> 8.4
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dropdown de temporada -->
+      <div class="season-dropdown-wrap">
+        <i class="fa-solid fa-layer-group dropdown-left-icon"></i>
+        <select class="season-dropdown" id="seasonSelect" onchange="loadSeason(this.value)">
+          <option value="1">Temporada 1</option>
+          <option value="2">Temporada 2</option>
+          <option value="3">Temporada 3</option>
+        </select>
+        <i class="fa-solid fa-chevron-down dropdown-chevron"></i>
+      </div>
+
+      <!-- Busca -->
+      <div class="search-wrap">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input
+          class="search-input"
+          id="searchInput"
+          type="text"
+          placeholder="Buscar episódio..."
+          oninput="filterEpisodes(this.value)"
+        />
+      </div>
+
+    </div>
+
+    <!-- Lista -->
+    <div class="episode-list" id="episodeList"></div>
+    <div class="empty-state" id="emptyState">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      Nenhum episódio encontrado
+    </div>
+
+    <!-- Rodapé -->
+    <div class="selector-footer">
+      <div class="footer-count">
+        <span id="footerCount">0</span> episódios
+      </div>
+      <div class="autoplay-toggle" onclick="toggleAutoplay()">
+        <i class="fa-solid fa-forward-step" style="font-size:11px;color:#555"></i>
+        Autoplay
+        <div class="toggle-track on" id="autoplayTrack">
+          <div class="toggle-thumb"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* ══════════════════════════════════════════
+       DADOS — troque pelas chamadas ao seu backend
+    ══════════════════════════════════════════ */
+    const seasons = {
+      1: [
+        { ep:1, title:'A Mente que Nunca Dorme',  duration:'44min', watched:true,  progress:100, icon:'🔍', desc:'Sherlock investiga um crime impossível que desafia toda a lógica da Scotland Yard.' },
+        { ep:2, title:'O Primeiro Caso',           duration:'41min', watched:true,  progress:100, icon:'🔑', desc:'Um roubo misterioso leva o jovem detetive às ruas mais perigosas de Londres.' },
+        { ep:3, title:'Sombras de Baker Street',   duration:'46min', watched:true,  progress:100, icon:'🕵️', desc:'Segredos enterrados emergem pelas ruelas nebulosas da cidade vitoriana.' },
+        { ep:4, title:'O Código Perdido',          duration:'43min', watched:true,  progress:75,  icon:'📜', desc:'Uma cifra indecifrável ameaça expor a conspiração que dura décadas.' },
+        { ep:5, title:'Sangue Frio',               duration:'45min', watched:false, progress:30,  icon:'🩸', desc:'Sherlock se aproxima do suspeito mais perigoso que já enfrentou.' },
+        { ep:6, title:'A Última Testemunha',       duration:'48min', watched:false, progress:0,   icon:'👁️', desc:'A única pessoa capaz de dizer a verdade desaparece sem deixar rastro.' },
+        { ep:7, title:'Névoa e Veneno',            duration:'42min', watched:false, progress:0,   icon:'🌫️', desc:'Uma série de envenenamentos aponta para dentro da alta sociedade londrina.' },
+        { ep:8, title:'O Espelho Partido',         duration:'50min', watched:false, progress:0,   icon:'🪞', desc:'Identidades duplas e traições abalam a confiança do jovem detetive.' },
+      ],
+      2: [
+        { ep:1, title:'Renascido nas Cinzas',      duration:'47min', watched:false, progress:0,   icon:'🔥', desc:'Uma nova ameaça surge das ruínas do caso encerrado na temporada anterior.' },
+        { ep:2, title:'A Dama de Vermelho',        duration:'44min', watched:false, progress:0,   icon:'🌹', desc:'Uma mulher misteriosa guarda o segredo que pode mudar tudo.' },
+        { ep:3, title:'Relógio Parado',            duration:'45min', watched:false, progress:0,   icon:'⏱️', desc:'O tempo é o inimigo quando vidas inocentes estão em jogo.' },
+        { ep:4, title:'O Fantasma de Whitechapel', duration:'49min', watched:false, progress:0,   icon:'👻', desc:'Aparições e rumores aterrorizam o bairro mais sombrio de Londres.' },
+        { ep:5, title:'Jogo de Xadrez',            duration:'46min', watched:false, progress:0,   icon:'♟️', desc:'Cada movimento importa nessa partida mortal entre mentes brilhantes.' },
+        { ep:6, title:'Sangue e Tinta',            duration:'43min', watched:false, progress:0,   icon:'🖋️', desc:'Documentos forjados levam Sherlock a um labirinto de mentiras e traições.' },
+      ],
+      3: [
+        { ep:1, title:'O Retorno',                 duration:'51min', watched:false, progress:0,   icon:'🚪', desc:'Dois anos após sumir, Sherlock reaparece com um novo caso urgente.' },
+        { ep:2, title:'Memória Seletiva',          duration:'44min', watched:false, progress:0,   icon:'🧠', desc:'A memória de uma vítima é a única pista num crime sem rastro.' },
+        { ep:3, title:'A Aliança Sombria',         duration:'47min', watched:false, progress:0,   icon:'🤝', desc:'Inimigos antigos unem forças contra o detetive mais improvável de Baker Street.' },
+        { ep:4, title:'Fim de Jogo',               duration:'55min', watched:false, progress:0,   icon:'♠️', desc:'O confronto final que decidirá o destino de toda Baker Street para sempre.' },
+      ],
+    };
+
+    let currentSeason = 1;
+    let activeEp      = 4;
+    let autoplay      = true;
+    let dlStates      = {};
+    let searchTerm    = '';
+
+    /* ─── Render ─── */
+    function renderList(episodes) {
+      const list    = document.getElementById('episodeList');
+      const empty   = document.getElementById('emptyState');
+      const counter = document.getElementById('footerCount');
+
+      const filtered = episodes.filter(e =>
+        e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        String(e.ep).includes(searchTerm.trim())
+      );
+
+      list.innerHTML = '';
+
+      if (filtered.length === 0) {
+        empty.style.display  = 'flex';
+        list.style.display   = 'none';
+        counter.textContent  = '0';
+        return;
+      }
+
+      empty.style.display = 'none';
+      list.style.display  = 'block';
+      counter.textContent = filtered.length;
+
+      filtered.forEach(ep => {
+        const key      = `s${currentSeason}e${ep.ep}`;
+        const isActive = ep.ep === activeEp;
+        const dlState  = dlStates[key] || 'idle';
+
+        let dlIcon  = 'fa-solid fa-arrow-down';
+        let dlClass = '';
+        if (dlState === 'downloading') { dlIcon = 'fa-solid fa-spinner'; dlClass = 'downloading'; }
+        if (dlState === 'done')        { dlIcon = 'fa-solid fa-check';   dlClass = 'done'; }
+
+        /* Barra de progresso na thumbnail */
+        const thumbBar = ep.progress > 0
+          ? `<div class="thumb-progress-track"><div class="thumb-progress-fill" style="width:${ep.progress}%"></div></div>`
+          : '';
+
+        const card = document.createElement('div');
+        card.className = 'episode-card' + (isActive ? ' active' : '');
+        card.innerHTML = `
+          <div class="thumb-wrap">
+            <div class="thumb-placeholder">${ep.icon}</div>
+            <div class="thumb-ep-badge">EP ${String(ep.ep).padStart(2,'0')}</div>
+            ${thumbBar}
+            <div class="thumb-play-overlay">
+              <div class="play-circle"><i class="fa-solid fa-play"></i></div>
+            </div>
+          </div>
+
+          <div class="episode-info">
+            <div class="ep-top-row">
+              ${ep.watched
+                ? `<span class="ep-watched-badge"><i class="fa-solid fa-circle-check"></i> Assistido</span>`
+                : `<span style="font-size:9px;color:#444;font-weight:600;letter-spacing:.5px">EP. ${String(ep.ep).padStart(2,'0')}</span>`
+              }
+            </div>
+            <div class="ep-title">${ep.title}</div>
+            <div class="ep-bottom-row">
+              <span class="ep-duration"><i class="fa-regular fa-clock"></i>${ep.duration}</span>
+            </div>
+          </div>
+
+          <button class="download-btn ${dlClass}" title="Baixar episódio"
+            onclick="handleDownload(event,'${key}',this)">
+            <i class="${dlIcon}"></i>
+          </button>
+        `;
+
+        card.addEventListener('click',      ()  => selectEpisode(ep.ep));
+        card.addEventListener('mouseenter', (e) => {
+          if (e.target.closest('.download-btn')) return;
+          showPreview(e, ep);
+        });
+        card.addEventListener('mouseleave', hidePreview);
+        card.addEventListener('mousemove',  (e) => {
+          if (e.target.closest('.download-btn')) { hidePreview(); return; }
+          movePreview(e);
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    function selectEpisode(epNum) {
+      activeEp = epNum;
+      renderList(seasons[currentSeason]);
+      /* → window.parent.postMessage({ type:'play', season:currentSeason, ep:epNum }, '*'); */
+    }
+
+    function loadSeason(val) {
+      currentSeason = parseInt(val);
+      activeEp = -1;
+      document.getElementById('searchInput').value = '';
+      searchTerm = '';
+      renderList(seasons[currentSeason]);
+    }
+
+    function filterEpisodes(val) {
+      searchTerm = val;
+      renderList(seasons[currentSeason]);
+    }
+
+    function handleDownload(event, key, btn) {
+      event.stopPropagation();
+      if (dlStates[key] === 'done' || dlStates[key] === 'downloading') return;
+      dlStates[key]  = 'downloading';
+      btn.className  = 'download-btn downloading';
+      btn.innerHTML  = '<i class="fa-solid fa-spinner"></i>';
+      btn.title      = 'Baixando…';
+      /* → fetch('/api/download', { method:'POST', body:JSON.stringify({key}) }) */
+      setTimeout(() => {
+        dlStates[key] = 'done';
+        btn.className = 'download-btn done';
+        btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+        btn.title     = 'Baixado';
+      }, 2400);
+    }
+
+    function toggleAutoplay() {
+      autoplay = !autoplay;
+      document.getElementById('autoplayTrack').classList.toggle('on', autoplay);
+    }
+
+    /* ─── Preview card ─── */
+    const previewCard = document.getElementById('previewCard');
+    let previewTimer, lastEv;
+
+    function showPreview(e, ep) {
+      lastEv = e;
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(() => {
+        /* Thumb: emoji + progresso */
+        const thumbEl = document.getElementById('previewThumb');
+        thumbEl.innerHTML = `
+          ${ep.icon}
+          <div class="preview-overlay-top"></div>
+          <div class="preview-ep-label">T${currentSeason} · EP ${String(ep.ep).padStart(2,'0')}</div>
+          <div class="preview-play-btn"><i class="fa-solid fa-play"></i></div>
+          <div class="preview-progress-track">
+            <div class="preview-progress-fill" style="width:${ep.progress}%"></div>
+          </div>
+        `;
+
+        document.getElementById('previewTitle').textContent = ep.title;
+        document.getElementById('previewDuration').innerHTML =
+          `<i class="fa-regular fa-clock"></i>${ep.duration}`;
+
+        /* Assistido */
+        const watchedEl = document.getElementById('previewWatched');
+        watchedEl.style.display = ep.watched ? 'flex' : 'none';
+
+        /* Desc */
+        document.getElementById('previewDesc').textContent = ep.desc;
+
+        /* Barra de progresso */
+        const progressRow  = document.getElementById('previewProgressRow');
+        const progressFill = document.getElementById('previewProgressFill');
+        const progressText = document.getElementById('previewProgressText');
+        if (ep.progress > 0 && ep.progress < 100) {
+          progressRow.style.display  = 'flex';
+          progressFill.style.width   = ep.progress + '%';
+          progressText.textContent   = ep.progress + '%';
+        } else {
+          progressRow.style.display = 'none';
+        }
+
+        positionPreview(lastEv);
+        previewCard.classList.add('visible');
+      }, 380);
+    }
+
+    function hidePreview() {
+      clearTimeout(previewTimer);
+      previewCard.classList.remove('visible');
+    }
+
+    function movePreview(e) {
+      lastEv = e;
+      if (previewCard.classList.contains('visible')) positionPreview(e);
+    }
+
+    function positionPreview(e) {
+      const pw = 240, ph = 290;
+      let x = e.clientX - pw - 18;
+      let y = e.clientY - ph / 2;
+      if (x < 8)                           x = e.clientX + 18;
+      if (y < 8)                           y = 8;
+      if (y + ph > window.innerHeight - 8) y = window.innerHeight - ph - 8;
+      previewCard.style.left = x + 'px';
+      previewCard.style.top  = y + 'px';
+    }
+
+    /* Init */
+    renderList(seasons[1]);
+  </script>
+</body>
+</html>
